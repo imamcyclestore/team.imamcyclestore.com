@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imam Cycle Store — Leadership & Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    .card-hover { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .card-hover:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(220, 38, 38, 0.12); }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px); }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- PUBLIC VIEW -->
+  <div id="public-view" class="flex-1 flex flex-col">
+    <!-- Minimal Header -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-100 sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <a href="#" class="flex items-center gap-3 group">
+          <div id="header-logo-container" class="w-11 h-11 rounded-xl bg-gradient-to-br from-red-600 to-red-700 text-white flex items-center justify-center shadow-lg shadow-red-600/20 overflow-hidden">
+            <i class="fa-solid fa-bicycle text-xl"></i>
+          </div>
+          <div class="text-xl sm:text-2xl font-extrabold tracking-tight">
+            <span id="brand-part1" class="text-slate-900">Imam</span>
+            <span id="brand-part2" class="text-red-600">Cycle</span>
+            <span id="brand-part3" class="text-slate-900">Store</span>
+          </div>
+        </a>
+        <a id="header-cta-btn" href="https://imamcyclestore.com" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-md shadow-red-600/20 transition-all hover:scale-105">
+          <span id="header-cta-text">Main Store</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+        </a>
+      </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section id="hero-banner" class="relative py-20 sm:py-24 pb-32 sm:pb-36 text-center text-white overflow-hidden"
+             style="background: linear-gradient(135deg, #991b1b 0%, #dc2626 55%, #7f1d1d 100%);">
+      <div class="absolute inset-0 bg-black/20 pointer-events-none"></div>
+      <div class="relative z-10 max-w-4xl mx-auto px-4">
+        <span id="hero-badge" class="inline-block px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-xs font-bold tracking-widest uppercase mb-5">
+          LEADERSHIP EXCELLENCE
+        </span>
+        <h1 id="hero-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4">
+          The Visionary Leaders Behind Imam Cycle Store
+        </h1>
+        <p id="hero-subtitle" class="text-white/90 text-base sm:text-lg max-w-2xl mx-auto">
+          Dedicated to delivering quality bicycles, genuine components, and exceptional rider support across Bangladesh.
+        </p>
+      </div>
+    </section>
+
+    <!-- Team Cards Grid (Overlapping Hero) -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 pb-20 relative z-20 flex-1 w-full">
+      <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </main>
+
+    <!-- Expanded Footer (No Admin Links) -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+          <!-- Brand Info -->
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <div id="footer-logo-container" class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center overflow-hidden">
+                <i class="fa-solid fa-bicycle text-lg"></i>
+              </div>
+              <span id="footer-brand-name" class="text-xl font-extrabold text-slate-900">Imam Cycle Store</span>
+            </div>
+            <p id="footer-description" class="text-slate-600 text-sm leading-relaxed max-w-sm">
+              Your trusted destination for premium bicycles, authentic Shimano & branded components, tools, and riding gear.
+            </p>
+          </div>
+
+          <!-- Contact & Location -->
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">Contact & Location</h3>
+            <ul class="space-y-3 text-sm text-slate-600">
+              <li>
+                <a id="footer-phone-link" href="tel:+8801700000000" class="flex items-center gap-3 hover:text-red-600 transition-colors">
+                  <span class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center"><i class="fa-solid fa-phone"></i></span>
+                  <span id="footer-phone">+880 1700-000000</span>
+                </a>
+              </li>
+              <li>
+                <a id="footer-email-link" href="mailto:info@imamcyclestore.com" class="flex items-center gap-3 hover:text-red-600 transition-colors">
+                  <span class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center"><i class="fa-solid fa-envelope"></i></span>
+                  <span id="footer-email">info@imamcyclestore.com</span>
+                </a>
+              </li>
+              <li>
+                <a id="footer-maps-link" href="https://maps.google.com/?q=Dhaka,Bangladesh" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 hover:text-red-600 transition-colors">
+                  <span class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center"><i class="fa-solid fa-location-dot"></i></span>
+                  <span id="footer-address">Dhaka, Bangladesh</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Social Media -->
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">Connect With Us</h3>
+            <div id="footer-socials" class="flex flex-wrap gap-3"></div>
+          </div>
+        </div>
+        <div class="border-t border-slate-100 mt-10 pt-6 text-center text-sm text-slate-500">
+          <span id="footer-copyright">© 2026 Imam Cycle Store. All rights reserved.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- PROFILE POPUP MODAL -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" onclick="if(event.target===this) closeProfileModal()">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl fade-in relative">
+      <button onclick="closeProfileModal()" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-slate-100 hover:bg-red-600 hover:text-white flex items-center justify-center transition-colors">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+      <div id="modal-content" class="p-6 sm:p-10"></div>
+    </div>
+  </div>
+
+  <!-- HIDDEN ADMIN VIEW (#admin) -->
+  <div id="admin-view" class="hidden min-h-screen bg-slate-100">
+    <!-- Login Screen -->
+    <div id="admin-login-screen" class="min-h-screen flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl shadow-xl border border-slate-200 max-w-md w-full p-8">
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 rounded-2xl bg-red-600 text-white flex items-center justify-center mx-auto mb-3 shadow-lg shadow-red-600/20">
+            <i class="fa-solid fa-shield-halved text-2xl"></i>
+          </div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Admin Portal</h2>
+          <p class="text-sm text-slate-500 mt-1">Sign in to manage team.imamcyclestore.com</p>
+        </div>
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Email / Username</label>
+            <input id="login-email" type="email" required placeholder="admin@imamcyclestore.com"
+                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Password</label>
+            <input id="login-password" type="password" required placeholder="••••••••"
+                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none text-sm" />
+          </div>
+          <p id="login-error" class="text-xs text-red-600 hidden"></p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition-colors shadow-md shadow-red-600/20">
+            Sign In
+          </button>
+          <button type="button" onclick="window.location.hash='';" class="w-full py-2 text-xs text-slate-500 hover:text-slate-800">
+            ← Back to Public Site
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="hidden min-h-screen flex flex-col">
+      <header class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-lg bg-red-600 flex items-center justify-center"><i class="fa-solid fa-sliders"></i></span>
+          <div>
+            <h1 class="font-bold text-base leading-tight">Imam Cycle Store — Admin Panel</h1>
+            <p class="text-xs text-slate-400" id="supabase-status">Local Mode (Connect Supabase to sync)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="saveAllData()" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i> Save Changes
+          </button>
+          <button onclick="exportConfigJSON()" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold">
+            <i class="fa-solid fa-download"></i> JSON
+          </button>
+          <button onclick="window.location.hash='';" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold">
+            View Site
+          </button>
+          <button onclick="handleAdminLogout()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-red-800 text-xs font-semibold">
+            Logout
+          </button>
+        </div>
+      </header>
+
+      <div class="max-w-6xl mx-auto w-full p-6 flex-1">
+        <!-- Tabs -->
+        <div class="flex flex-wrap gap-2 mb-6">
+          <button onclick="switchAdminTab('brand')" class="admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 text-white" data-tab="brand">Header & Branding</button>
+          <button onclick="switchAdminTab('hero')" class="admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200" data-tab="hero">Hero Banner</button>
+          <button onclick="switchAdminTab('team')" class="admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200" data-tab="team">Team Members</button>
+          <button onclick="switchAdminTab('footer')" class="admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200" data-tab="footer">Footer & Socials</button>
+        </div>
+
+        <!-- Tab: Brand -->
+        <div id="tab-brand" class="admin-panel bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <h3 class="font-bold text-lg text-slate-900 border-b pb-2">Header & Branding</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><label class="text-xs font-bold text-slate-600">Brand Part 1</label><input id="ed-brand1" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-600">Brand Part 2 (Red)</label><input id="ed-brand2" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-600">Brand Part 3</label><input id="ed-brand3" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="text-xs font-bold text-slate-600">Logo Image URL (Direct or Google Drive)</label><input id="ed-logo" placeholder="Leave blank for default bicycle icon" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-600">Browser Tab Title</label><input id="ed-title" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="text-xs font-bold text-slate-600">Main Store Button Text</label><input id="ed-cta-text" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-600">Main Store Button URL</label><input id="ed-cta-url" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+          </div>
+        </div>
+
+        <!-- Tab: Hero -->
+        <div id="tab-hero" class="admin-panel hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <h3 class="font-bold text-lg text-slate-900 border-b pb-2">Hero Banner</h3>
+          <div><label class="text-xs font-bold text-slate-600">Badge Text</label><input id="ed-hero-badge" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Hero Title</label><input id="ed-hero-title" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+          <div><label class="text-xs font-bold text-slate-600">Hero Subtitle</label><textarea id="ed-hero-subtitle" rows="2" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm"></textarea></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="text-xs font-bold text-slate-600">Background Color / CSS Gradient</label><input id="ed-hero-bg" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-600">Background Image URL (Optional, overrides color)</label><input id="ed-hero-img" placeholder="Direct or Google Drive image link" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+          </div>
+        </div>
+
+        <!-- Tab: Team -->
+        <div id="tab-team" class="admin-panel hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between border-b pb-2">
+            <h3 class="font-bold text-lg text-slate-900">Team Members</h3>
+            <button onclick="addTeamMember()" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700">+ Add Member</button>
+          </div>
+          <div id="ed-team-list" class="space-y-4"></div>
+        </div>
+
+        <!-- Tab: Footer -->
+        <div id="tab-footer" class="admin-panel hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <h3 class="font-bold text-lg text-slate-900 border-b pb-2">Footer, Contact & Social Media</h3>
+          <div><label class="text-xs font-bold text-slate-600">Footer Brand Description</label><textarea id="ed-footer-desc" rows="2" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm"></textarea></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="text-xs font-bold text-slate-600">Phone Number</label><input id="ed-footer-phone" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-600">Email Address</label><input id="ed-footer-email" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="text-xs font-bold text-slate-600">Address Text</label><input id="ed-footer-address" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-600">Google Maps Link</label><input id="ed-footer-maps" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="text-xs font-bold text-slate-600">Facebook URL</label><input id="ed-soc-fb" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-600">LinkedIn URL</label><input id="ed-soc-li" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-600">Instagram URL</label><input id="ed-soc-ig" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-600">YouTube URL</label><input id="ed-soc-yt" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+            <div><label class="text-xs font-bold text-slate-600">X (Twitter) URL</label><input id="ed-soc-x" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+          </div>
+          <div><label class="text-xs font-bold text-slate-600">Copyright Text</label><input id="ed-footer-copy" class="w-full mt-1 px-3 py-2 border rounded-lg text-sm" /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SUPABASE CONFIGURATION (Replace with your Supabase Project URL & Key)
+    // =========================================================================
+    const SUPABASE_CONFIG = {
+      url: '',      // e.g. 'https://your-project-id.supabase.co'
+      anonKey: ''   // e.g. 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+    };
+
+    const supabaseClient = (SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey && window.supabase)
+      ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey)
+      : null;
+
+    // Helper: Auto-convert Google Drive share links to direct image links
+    function resolveImageUrl(url) {
+      if (!url) return '';
+      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (driveMatch && driveMatch[1]) {
+        return `https://drive.google.com/uc?export=view&id=${driveMatch[1]}`;
+      }
+      return url;
+    }
+
+    // Default Site Data
+    const DEFAULT_DATA = {
+      brand: {
+        part1: 'Imam', part2: 'Cycle', part3: 'Store',
+        logoUrl: '', pageTitle: 'Imam Cycle Store — Leadership & Management',
+        ctaText: 'Main Store', ctaUrl: 'https://imamcyclestore.com'
+      },
+      hero: {
+        badge: 'LEADERSHIP EXCELLENCE',
+        title: 'The Visionary Leaders Behind Imam Cycle Store',
+        subtitle: 'Dedicated to delivering quality bicycles, genuine components, and exceptional rider support across Bangladesh.',
+        bg: 'linear-gradient(135deg, #991b1b 0%, #dc2626 55%, #7f1d1d 100%)',
+        bgImage: ''
+      },
+      team: [
+        {
+          id: '1', name: 'MD. IMAM HOSSAIN', role: 'FOUNDER & MANAGING DIRECTOR',
+          photo: 'https://ui-avatars.com/api/?name=Imam+Hossain&background=dc2626&color=fff&size=400',
+          bio: 'Passionate cycling enthusiast and entrepreneur leading Imam Cycle Store with a commitment to authentic components and trusted customer service.',
+          vision: 'Making quality cycling accessible to every rider across Bangladesh.',
+          phone: '+880 1700-000000', email: 'info@imamcyclestore.com', website: 'https://imamcyclestore.com',
+          socials: { facebook: '', linkedin: '', instagram: '', youtube: '', x: '' }
+        },
+        {
+          id: '2', name: 'OPERATIONS LEAD', role: 'HEAD OF OPERATIONS',
+          photo: 'https://ui-avatars.com/api/?name=Operations+Lead&background=1e293b&color=fff&size=400',
+          bio: 'Oversees inventory management, supplier partnerships, and nationwide delivery operations to ensure every order arrives on time.',
+          vision: 'Seamless service from store checkout to the open road.',
+          phone: '+880 1700-000001', email: 'ops@imamcyclestore.com', website: 'https://imamcyclestore.com',
+          socials: { facebook: '', linkedin: '', instagram: '', youtube: '', x: '' }
+        },
+        {
+          id: '3', name: 'TECHNICAL MANAGER', role: 'SERVICE & WORKSHOP LEAD',
+          photo: 'https://ui-avatars.com/api/?name=Tech+Manager&background=991b1b&color=fff&size=400',
+          bio: 'Leads bicycle assembly, precision tuning, and technical consultation for riders looking for reliable upgrades and repairs.',
+          vision: 'Every bike tuned to perform at its absolute best.',
+          phone: '+880 1700-000002', email: 'service@imamcyclestore.com', website: 'https://imamcyclestore.com',
+          socials: { facebook: '', linkedin: '', instagram: '', youtube: '', x: '' }
+        }
+      ],
+      footer: {
+        description: 'Your trusted destination for premium bicycles, authentic Shimano & branded components, tools, and riding gear.',
+        phone: '+880 1700-000000', email: 'info@imamcyclestore.com',
+        address: 'Dhaka, Bangladesh', mapsUrl: 'https://maps.google.com/?q=Dhaka,Bangladesh',
+        copyright: '© 2026 Imam Cycle Store. All rights reserved.',
+        socials: {
+          facebook: 'https://facebook.com', linkedin: 'https://linkedin.com',
+          instagram: 'https://instagram.com', youtube: 'https://youtube.com', x: 'https://x.com'
+        }
+      }
+    };
+
+    let siteData = JSON.parse(localStorage.getItem('ics_team_data')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+    async function loadSiteData() {
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient.from('site_config').select('data').eq('id', 1).single();
+          if (data && data.data && !error) {
+            siteData = data.data;
+            localStorage.setItem('ics_team_data', JSON.stringify(siteData));
+          }
+          document.getElementById('supabase-status').textContent = 'Connected to Supabase';
+        } catch (e) { console.warn('Supabase fetch skipped:', e); }
+      }
+      renderPublicSite();
+    }
+
+    function renderPublicSite() {
+      document.title = siteData.brand.pageTitle || 'Imam Cycle Store';
+      document.getElementById('brand-part1').textContent = siteData.brand.part1;
+      document.getElementById('brand-part2').textContent = siteData.brand.part2;
+      document.getElementById('brand-part3').textContent = siteData.brand.part3;
+      document.getElementById('footer-brand-name').textContent = `${siteData.brand.part1} ${siteData.brand.part2} ${siteData.brand.part3}`.trim();
+
+      const logoUrl = resolveImageUrl(siteData.brand.logoUrl);
+      const logoHtml = logoUrl
+        ? `<img src="${logoUrl}" alt="Logo" class="w-full h-full object-cover" />`
+        : `<i class="fa-solid fa-bicycle text-xl"></i>`;
+      document.getElementById('header-logo-container').innerHTML = logoHtml;
+      document.getElementById('footer-logo-container').innerHTML = logoHtml;
+
+      document.getElementById('header-cta-text').textContent = siteData.brand.ctaText;
+      document.getElementById('header-cta-btn').href = siteData.brand.ctaUrl || '#';
+
+      const heroEl = document.getElementById('hero-banner');
+      const heroImg = resolveImageUrl(siteData.hero.bgImage);
+      heroEl.style.background = heroImg
+        ? `linear-gradient(rgba(15,23,42,0.55), rgba(15,23,42,0.65)), url('${heroImg}') center/cover no-repeat`
+        : siteData.hero.bg;
+      document.getElementById('hero-badge').textContent = siteData.hero.badge;
+      document.getElementById('hero-title').textContent = siteData.hero.title;
+      document.getElementById('hero-subtitle').textContent = siteData.hero.subtitle;
+
+      // Team Grid
+      const grid = document.getElementById('team-grid');
+      grid.innerHTML = siteData.team.map((m, idx) => `
+        <div onclick="openProfileModal(${idx})" class="bg-white rounded-3xl p-6 text-center shadow-lg border border-slate-100 card-hover cursor-pointer flex flex-col items-center">
+          <div class="w-40 h-40 rounded-full overflow-hidden border-4 border-red-50 shadow-md mb-5 bg-slate-100">
+            <img src="${resolveImageUrl(m.photo)}" alt="${m.name}" class="w-full h-full object-cover" loading="lazy" />
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900 tracking-tight uppercase">${m.name}</h3>
+          <p class="text-xs font-bold text-red-600 uppercase tracking-wider mt-1 mb-5">${m.role}</p>
+          <button class="mt-auto inline-flex items-center gap-2 px-5 py-2 rounded-full bg-slate-100 hover:bg-red-600 hover:text-white text-slate-800 text-xs font-bold transition-colors">
+            View Full Profile <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      `).join('');
+
+      // Footer
+      document.getElementById('footer-description').textContent = siteData.footer.description;
+      document.getElementById('footer-phone').textContent = siteData.footer.phone;
+      document.getElementById('footer-phone-link').href = `tel:${siteData.footer.phone.replace(/\s+/g,'')}`;
+      document.getElementById('footer-email').textContent = siteData.footer.email;
+      document.getElementById('footer-email-link').href = `mailto:${siteData.footer.email}`;
+      document.getElementById('footer-address').textContent = siteData.footer.address;
+      document.getElementById('footer-maps-link').href = siteData.footer.mapsUrl || '#';
+      document.getElementById('footer-copyright').textContent = siteData.footer.copyright;
+
+      const socMap = [
+        { key: 'facebook', icon: 'fa-facebook-f', label: 'Facebook' },
+        { key: 'linkedin', icon: 'fa-linkedin-in', label: 'LinkedIn' },
+        { key: 'instagram', icon: 'fa-instagram', label: 'Instagram' },
+        { key: 'youtube', icon: 'fa-youtube', label: 'YouTube' },
+        { key: 'x', icon: 'fa-x-twitter', label: 'X' }
+      ];
+      document.getElementById('footer-socials').innerHTML = socMap
+        .filter(s => siteData.footer.socials[s.key])
+        .map(s => `<a href="${siteData.footer.socials[s.key]}" target="_blank" rel="noopener noreferrer" aria-label="${s.label}"
+                      class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-red-600 hover:text-white text-slate-700 flex items-center justify-center transition-colors">
+                      <i class="fa-brands ${s.icon}"></i></a>`).join('');
+    }
+
+    function openProfileModal(idx) {
+      const m = siteData.team[idx];
+      if (!m) return;
+      const socHtml = [
+        { key: 'facebook', icon: 'fa-facebook-f' }, { key: 'linkedin', icon: 'fa-linkedin-in' },
+        { key: 'instagram', icon: 'fa-instagram' }, { key: 'youtube', icon: 'fa-youtube' }, { key: 'x', icon: 'fa-x-twitter' }
+      ].filter(s => m.socials && m.socials[s.key])
+       .map(s => `<a href="${m.socials[s.key]}" target="_blank" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-red-600 hover:text-white flex items-center justify-center text-sm transition-colors"><i class="fa-brands ${s.icon}"></i></a>`).join('');
+
+      document.getElementById('modal-content').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+          <div class="text-center">
+            <img src="${resolveImageUrl(m.photo)}" alt="${m.name}" class="w-48 h-48 mx-auto rounded-2xl object-cover shadow-lg border-4 border-red-50 mb-4" />
+            <h2 class="text-xl font-extrabold text-slate-900 uppercase">${m.name}</h2>
+            <p class="text-xs font-bold text-red-600 uppercase tracking-wider mt-1">${m.role}</p>
+            <div class="flex justify-center gap-2 mt-4">${socHtml}</div>
+          </div>
+          <div class="md:col-span-2 space-y-5">
+            <div>
+              <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">About</h3>
+              <p class="text-slate-700 text-sm leading-relaxed">${m.bio || ''}</p>
+            </div>
+            ${m.vision ? `<blockquote class="p-4 rounded-2xl bg-red-50 border-l-4 border-red-600 text-slate-800 italic text-sm">"${m.vision}"</blockquote>` : ''}
+            <div class="flex flex-wrap gap-3 pt-2">
+              ${m.phone ? `<a href="tel:${m.phone}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold"><i class="fa-solid fa-phone text-red-600"></i> ${m.phone}</a>` : ''}
+              ${m.email ? `<a href="mailto:${m.email}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold"><i class="fa-solid fa-envelope text-red-600"></i> ${m.email}</a>` : ''}
+              ${m.website ? `<a href="${m.website}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold"><i class="fa-solid fa-globe"></i> Website</a>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+      const modal = document.getElementById('profile-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProfileModal() {
+      const modal = document.getElementById('profile-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // ADMIN ROUTING & AUTH
+    // =========================================================================
+    function checkRoute() {
+      const isAdmin = window.location.hash === '#admin';
+      document.getElementById('public-view').classList.toggle('hidden', isAdmin);
+      document.getElementById('admin-view').classList.toggle('hidden', !isAdmin);
+      if (isAdmin) {
+        const authed = sessionStorage.getItem('ics_admin_authed') === '1';
+        document.getElementById('admin-login-screen').classList.toggle('hidden', authed);
+        document.getElementById('admin-dashboard').classList.toggle('hidden', !authed);
+        if (authed) populateAdminForms();
+      }
+    }
+    window.addEventListener('hashchange', checkRoute);
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+      errEl.classList.add('hidden');
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          errEl.textContent = error.message;
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+      sessionStorage.setItem('ics_admin_authed', '1');
+      checkRoute();
+    }
+
+    async function handleAdminLogout() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      sessionStorage.removeItem('ics_admin_authed');
+      checkRoute();
+    }
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.admin-tab').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = `admin-tab px-4 py-2 rounded-xl text-sm font-semibold ${active ? 'bg-red-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}`;
+      });
+    }
+
+    function populateAdminForms() {
+      document.getElementById('ed-brand1').value = siteData.brand.part1;
+      document.getElementById('ed-brand2').value = siteData.brand.part2;
+      document.getElementById('ed-brand3').value = siteData.brand.part3;
+      document.getElementById('ed-logo').value = siteData.brand.logoUrl;
+      document.getElementById('ed-title').value = siteData.brand.pageTitle;
+      document.getElementById('ed-cta-text').value = siteData.brand.ctaText;
+      document.getElementById('ed-cta-url').value = siteData.brand.ctaUrl;
+
+      document.getElementById('ed-hero-badge').value = siteData.hero.badge;
+      document.getElementById('ed-hero-title').value = siteData.hero.title;
+      document.getElementById('ed-hero-subtitle').value = siteData.hero.subtitle;
+      document.getElementById('ed-hero-bg').value = siteData.hero.bg;
+      document.getElementById('ed-hero-img').value = siteData.hero.bgImage;
+
+      document.getElementById('ed-footer-desc').value = siteData.footer.description;
+      document.getElementById('ed-footer-phone').value = siteData.footer.phone;
+      document.getElementById('ed-footer-email').value = siteData.footer.email;
+      document.getElementById('ed-footer-address').value = siteData.footer.address;
+      document.getElementById('ed-footer-maps').value = siteData.footer.mapsUrl;
+      document.getElementById('ed-footer-copy').value = siteData.footer.copyright;
+      document.getElementById('ed-soc-fb').value = siteData.footer.socials.facebook;
+      document.getElementById('ed-soc-li').value = siteData.footer.socials.linkedin;
+      document.getElementById('ed-soc-ig').value = siteData.footer.socials.instagram;
+      document.getElementById('ed-soc-yt').value = siteData.footer.socials.youtube;
+      document.getElementById('ed-soc-x').value = siteData.footer.socials.x;
+      renderAdminTeamList();
+    }
+
+    function renderAdminTeamList() {
+      document.getElementById('ed-team-list').innerHTML = siteData.team.map((m, i) => `
+        <div class="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-3">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-sm text-slate-800">#${i+1} ${m.name}</span>
+            <button onclick="siteData.team.splice(${i},1); renderAdminTeamList();" class="text-xs text-red-600 font-bold hover:underline">Delete</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <input onchange="siteData.team[${i}].name=this.value" value="${m.name}" placeholder="Name" class="px-3 py-1.5 border rounded-lg text-xs bg-white" />
+            <input onchange="siteData.team[${i}].role=this.value" value="${m.role}" placeholder="Role" class="px-3 py-1.5 border rounded-lg text-xs bg-white" />
+            <input onchange="siteData.team[${i}].photo=this.value" value="${m.photo}" placeholder="Photo URL" class="px-3 py-1.5 border rounded-lg text-xs bg-white" />
+          </div>
+          <textarea onchange="siteData.team[${i}].bio=this.value" rows="2" placeholder="Bio" class="w-full px-3 py-1.5 border rounded-lg text-xs bg-white">${m.bio||''}</textarea>
+        </div>
+      `).join('');
+    }
+
+    function addTeamMember() {
+      siteData.team.push({
+        id: String(Date.now()), name: 'NEW MEMBER', role: 'ROLE TITLE',
+        photo: 'https://ui-avatars.com/api/?name=New+Member&background=dc2626&color=fff&size=400',
+        bio: '', vision: '', phone: '', email: '', website: '',
+        socials: { facebook: '', linkedin: '', instagram: '', youtube: '', x: '' }
+      });
+      renderAdminTeamList();
+    }
+
+    async function saveAllData() {
+      siteData.brand = {
+        part1: document.getElementById('ed-brand1').value,
+        part2: document.getElementById('ed-brand2').value,
+        part3: document.getElementById('ed-brand3').value,
+        logoUrl: document.getElementById('ed-logo').value,
+        pageTitle: document.getElementById('ed-title').value,
+        ctaText: document.getElementById('ed-cta-text').value,
+        ctaUrl: document.getElementById('ed-cta-url').value
+      };
+      siteData.hero = {
+        badge: document.getElementById('ed-hero-badge').value,
+        title: document.getElementById('ed-hero-title').value,
+        subtitle: document.getElementById('ed-hero-subtitle').value,
+        bg: document.getElementById('ed-hero-bg').value,
+        bgImage: document.getElementById('ed-hero-img').value
+      };
+      siteData.footer = {
+        description: document.getElementById('ed-footer-desc').value,
+        phone: document.getElementById('ed-footer-phone').value,
+        email: document.getElementById('ed-footer-email').value,
+        address: document.getElementById('ed-footer-address').value,
+        mapsUrl: document.getElementById('ed-footer-maps').value,
+        copyright: document.getElementById('ed-footer-copy').value,
+        socials: {
+          facebook: document.getElementById('ed-soc-fb').value,
+          linkedin: document.getElementById('ed-soc-li').value,
+          instagram: document.getElementById('ed-soc-ig').value,
+          youtube: document.getElementById('ed-soc-yt').value,
+          x: document.getElementById('ed-soc-x').value
+        }
+      };
+
+      localStorage.setItem('ics_team_data', JSON.stringify(siteData));
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('site_config').upsert({ id: 1, data: siteData, updated_at: new Date().toISOString() });
+        if (error) { alert('Supabase Save Error: ' + error.message); return; }
+      }
+      renderPublicSite();
+      alert('Changes saved successfully!');
+    }
+
+    function exportConfigJSON() {
+      const blob = new Blob([JSON.stringify(siteData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'site_config.json';
+      a.click();
+    }
+
+    loadSiteData();
+    checkRoute();
+  </script>
+</body>
+</html>
