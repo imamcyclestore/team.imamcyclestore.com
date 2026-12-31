@@ -16,9 +16,24 @@
     .modal-backdrop { background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px); }
     .fade-in { animation: fadeIn 0.25s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+    #page-loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #f8fafc;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #page-loader.loaded { opacity: 0; visibility: hidden; pointer-events: none; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- LOADING OVERLAY (Prevents Flash of Default/Old Content) -->
+  <div id="page-loader">
+    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-600 to-red-700 text-white flex items-center justify-center shadow-lg shadow-red-600/20 animate-pulse">
+      <i class="fa-solid fa-bicycle text-2xl"></i>
+    </div>
+    <div class="w-8 h-8 border-4 border-red-200 border-t-red-600 rounded-full animate-spin"></div>
+  </div>
 
   <!-- PUBLIC VIEW -->
   <div id="public-view" class="flex-1 flex flex-col">
@@ -272,7 +287,7 @@
 
   <script>
     // =========================================================================
-    // 1. SUPABASE CONFIGURATION
+    // 1. SUPABASE CONFIGURATION (Keep your existing URL & anonKey here!)
     // =========================================================================
     const SUPABASE_CONFIG = {
       url: 'https://ezpldhaahbnhdkpcttmd.supabase.co',
@@ -285,36 +300,20 @@
 
     const DEFAULT_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23dc2626'/%3E%3Ccircle cx='20' cy='40' r='9' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Ccircle cx='44' cy='40' r='9' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M20 40 L30 24 L42 24 L44 40 M30 24 L34 40 M26 20 L34 20' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str);
-    }
-
-    function sanitizeUrl(url, allowMailOrTel = false) {
-      const trimmed = String(url || '').trim();
-      if (!trimmed) return '';
-      const lower = trimmed.toLowerCase();
-      if (lower.startsWith('https://') || lower.startsWith('http://')) return trimmed;
-      if (allowMailOrTel && (lower.startsWith('mailto:') || lower.startsWith('tel:'))) return trimmed;
-      return '';
+    function hideLoader() {
+      const loader = document.getElementById('page-loader');
+      if (loader && !loader.classList.contains('loaded')) {
+        loader.classList.add('loaded');
+      }
     }
 
     function resolveImageUrl(url) {
-      const trimmed = String(url || '').trim();
-      if (!trimmed) return '';
-      const driveMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (!url) return '';
+      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
       if (driveMatch && driveMatch[1]) {
-        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+        return `https://drive.google.com/uc?export=view&id=${driveMatch[1]}`;
       }
-      return sanitizeUrl(trimmed) || '';
+      return url;
     }
 
     function updateFavicon(logoUrl) {
@@ -327,6 +326,10 @@
         link.type = 'image/svg+xml';
         link.href = DEFAULT_FAVICON;
       }
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     function ensureMemberDefaults(m) {
@@ -369,20 +372,30 @@
     let siteData = JSON.parse(localStorage.getItem('ics_team_data')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
 
     async function loadSiteData() {
-      const statusEl = document.getElementById('supabase-status');
-      if (supabaseClient) {
-        try {
+      const safetyTimer = setTimeout(() => {
+        renderPublicSite();
+        checkRoute();
+        hideLoader();
+      }, 3000);
+
+      try {
+        if (supabaseClient) {
           const { data, error } = await supabaseClient.from('site_config').select('data').eq('id', 1).single();
           if (data && data.data && !error) {
             siteData = data.data;
             if (Array.isArray(siteData.team)) siteData.team.forEach(ensureMemberDefaults);
             localStorage.setItem('ics_team_data', JSON.stringify(siteData));
           }
-          if (statusEl) statusEl.textContent = 'Connected to Supabase';
-        } catch (e) { console.warn('Supabase fetch skipped:', e); }
+          document.getElementById('supabase-status').textContent = 'Connected to Supabase';
+        }
+      } catch (e) {
+        console.warn('Supabase fetch skipped:', e);
+      } finally {
+        clearTimeout(safetyTimer);
+        renderPublicSite();
+        checkRoute();
+        hideLoader();
       }
-      renderPublicSite();
-      checkRoute();
     }
 
     function renderLogo(containerId, sizeClass) {
@@ -390,7 +403,7 @@
       const logoUrl = resolveImageUrl(siteData.brand.logoUrl);
       if (logoUrl) {
         el.className = `${sizeClass} flex items-center justify-center bg-transparent`;
-        el.innerHTML = `<img src="${escapeAttr(logoUrl)}" alt="Logo" class="h-full w-auto object-contain" />`;
+        el.innerHTML = `<img src="${logoUrl}" alt="Logo" class="h-full w-auto object-contain" />`;
       } else {
         el.className = `${sizeClass} aspect-square rounded-xl bg-gradient-to-br from-red-600 to-red-700 text-white flex items-center justify-center shadow-lg shadow-red-600/20`;
         el.innerHTML = `<i class="fa-solid fa-bicycle text-xl"></i>`;
@@ -411,41 +424,38 @@
       renderLogo('footer-logo-container', 'h-10');
 
       document.getElementById('header-cta-text').textContent = siteData.brand.ctaText;
-      document.getElementById('header-cta-btn').href = sanitizeUrl(siteData.brand.ctaUrl) || '#';
+      document.getElementById('header-cta-btn').href = siteData.brand.ctaUrl || '#';
 
       const heroEl = document.getElementById('hero-banner');
       const heroImg = resolveImageUrl(siteData.hero.bgImage);
       heroEl.style.background = heroImg
-        ? `linear-gradient(rgba(15,23,42,0.55), rgba(15,23,42,0.65)), url("${escapeAttr(heroImg)}") center/cover no-repeat`
+        ? `linear-gradient(rgba(15,23,42,0.55), rgba(15,23,42,0.65)), url('${heroImg}') center/cover no-repeat`
         : siteData.hero.bg;
       document.getElementById('hero-badge').textContent = siteData.hero.badge;
       document.getElementById('hero-title').textContent = siteData.hero.title;
       document.getElementById('hero-subtitle').textContent = siteData.hero.subtitle;
 
       const grid = document.getElementById('team-grid');
-      grid.innerHTML = (siteData.team || []).map((m, idx) => {
-        const photoUrl = resolveImageUrl(m.photo) || 'https://ui-avatars.com/api/?name=Member&background=dc2626&color=fff&size=400';
-        return `
-          <div onclick="openProfileModal(${idx})" class="bg-white rounded-3xl p-6 text-center shadow-lg border border-slate-100 card-hover cursor-pointer flex flex-col items-center">
-            <div class="w-40 h-40 rounded-full overflow-hidden border-4 border-red-50 shadow-md mb-5 bg-slate-100">
-              <img src="${escapeAttr(photoUrl)}" alt="${escapeAttr(m.name)}" class="w-full h-full object-cover" loading="lazy" />
-            </div>
-            <h3 class="text-lg font-extrabold text-slate-900 tracking-tight uppercase">${escapeHtml(m.name)}</h3>
-            <p class="text-xs font-bold text-red-600 uppercase tracking-wider mt-1 mb-5">${escapeHtml(m.role)}</p>
-            <button type="button" class="mt-auto inline-flex items-center gap-2 px-5 py-2 rounded-full bg-slate-100 hover:bg-red-600 hover:text-white text-slate-800 text-xs font-bold transition-colors">
-              View Full Profile <i class="fa-solid fa-arrow-right"></i>
-            </button>
+      grid.innerHTML = (siteData.team || []).map((m, idx) => `
+        <div onclick="openProfileModal(${idx})" class="bg-white rounded-3xl p-6 text-center shadow-lg border border-slate-100 card-hover cursor-pointer flex flex-col items-center">
+          <div class="w-40 h-40 rounded-full overflow-hidden border-4 border-red-50 shadow-md mb-5 bg-slate-100">
+            <img src="${resolveImageUrl(m.photo)}" alt="${escapeAttr(m.name)}" class="w-full h-full object-cover" loading="lazy" />
           </div>
-        `;
-      }).join('');
+          <h3 class="text-lg font-extrabold text-slate-900 tracking-tight uppercase">${m.name}</h3>
+          <p class="text-xs font-bold text-red-600 uppercase tracking-wider mt-1 mb-5">${m.role}</p>
+          <button class="mt-auto inline-flex items-center gap-2 px-5 py-2 rounded-full bg-slate-100 hover:bg-red-600 hover:text-white text-slate-800 text-xs font-bold transition-colors">
+            View Full Profile <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      `).join('');
 
       document.getElementById('footer-description').textContent = siteData.footer.description;
       document.getElementById('footer-phone').textContent = siteData.footer.phone;
-      document.getElementById('footer-phone-link').href = `tel:${String(siteData.footer.phone || '').replace(/[^\d+]/g, '')}`;
+      document.getElementById('footer-phone-link').href = `tel:${String(siteData.footer.phone || '').replace(/\s+/g,'')}`;
       document.getElementById('footer-email').textContent = siteData.footer.email;
-      document.getElementById('footer-email-link').href = `mailto:${encodeURIComponent(String(siteData.footer.email || '').trim())}`;
+      document.getElementById('footer-email-link').href = `mailto:${siteData.footer.email}`;
       document.getElementById('footer-address').textContent = siteData.footer.address;
-      document.getElementById('footer-maps-link').href = sanitizeUrl(siteData.footer.mapsUrl) || '#';
+      document.getElementById('footer-maps-link').href = siteData.footer.mapsUrl || '#';
       document.getElementById('footer-copyright').textContent = siteData.footer.copyright;
 
       const socMap = [
@@ -456,45 +466,41 @@
         { key: 'x', icon: 'fa-x-twitter', label: 'X' }
       ];
       document.getElementById('footer-socials').innerHTML = socMap
-        .filter(s => siteData.footer.socials && sanitizeUrl(siteData.footer.socials[s.key]))
-        .map(s => `<a href="${escapeAttr(sanitizeUrl(siteData.footer.socials[s.key]))}" target="_blank" rel="noopener noreferrer" aria-label="${s.label}"
+        .filter(s => siteData.footer.socials && siteData.footer.socials[s.key])
+        .map(s => `<a href="${escapeAttr(siteData.footer.socials[s.key])}" target="_blank" rel="noopener noreferrer" aria-label="${s.label}"
                       class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-red-600 hover:text-white text-slate-700 flex items-center justify-center transition-colors">
                       <i class="fa-brands ${s.icon}"></i></a>`).join('');
     }
 
     function buildProfileMarkup(m, isFullPage) {
       ensureMemberDefaults(m);
-      const photoUrl = resolveImageUrl(m.photo) || 'https://ui-avatars.com/api/?name=Member&background=dc2626&color=fff&size=400';
-
       const socHtml = [
         { key: 'facebook', icon: 'fa-facebook-f', label: 'Facebook' },
         { key: 'linkedin', icon: 'fa-linkedin-in', label: 'LinkedIn' },
         { key: 'instagram', icon: 'fa-instagram', label: 'Instagram' },
         { key: 'youtube', icon: 'fa-youtube', label: 'YouTube' },
         { key: 'x', icon: 'fa-x-twitter', label: 'X' }
-      ].filter(s => m.socials && sanitizeUrl(m.socials[s.key]))
-       .map(s => `<a href="${escapeAttr(sanitizeUrl(m.socials[s.key]))}" target="_blank" rel="noopener noreferrer" title="${s.label}"
+      ].filter(s => m.socials && m.socials[s.key] && m.socials[s.key].trim())
+       .map(s => `<a href="${escapeAttr(m.socials[s.key])}" target="_blank" rel="noopener noreferrer" title="${s.label}"
                      class="w-10 h-10 rounded-full bg-slate-100 hover:bg-red-600 hover:text-white flex items-center justify-center text-sm transition-colors">
                      <i class="fa-brands ${s.icon}"></i></a>`).join('');
 
       const customLinksHtml = (m.customLinks || [])
-        .filter(l => l && sanitizeUrl(l.url))
-        .map(l => `<a href="${escapeAttr(sanitizeUrl(l.url))}" target="_blank" rel="noopener noreferrer"
+        .filter(l => l && l.url && l.url.trim())
+        .map(l => `<a href="${escapeAttr(l.url)}" target="_blank" rel="noopener noreferrer"
                       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-red-600 hover:text-white text-slate-800 text-xs font-bold transition-colors">
-                      <i class="fa-solid fa-link"></i> ${escapeHtml(l.label || 'Visit Link')}</a>`).join('');
-
-      const safeWebsite = sanitizeUrl(m.website);
+                      <i class="fa-solid fa-link"></i> ${escapeAttr(l.label || 'Visit Link')}</a>`).join('');
 
       return `
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
           <div class="text-center">
-            <img src="${escapeAttr(photoUrl)}" alt="${escapeAttr(m.name)}"
+            <img src="${resolveImageUrl(m.photo)}" alt="${escapeAttr(m.name)}"
                  class="${isFullPage ? 'w-56 h-56' : 'w-48 h-48'} mx-auto rounded-2xl object-cover shadow-lg border-4 border-red-50 mb-4" />
-            <h2 class="${isFullPage ? 'text-2xl' : 'text-xl'} font-extrabold text-slate-900 uppercase">${escapeHtml(m.name)}</h2>
-            <p class="text-xs font-bold text-red-600 uppercase tracking-wider mt-1">${escapeHtml(m.role)}</p>
+            <h2 class="${isFullPage ? 'text-2xl' : 'text-xl'} font-extrabold text-slate-900 uppercase">${m.name}</h2>
+            <p class="text-xs font-bold text-red-600 uppercase tracking-wider mt-1">${m.role}</p>
             ${socHtml ? `<div class="flex flex-wrap justify-center gap-2 mt-4">${socHtml}</div>` : ''}
             ${!isFullPage ? `
-              <button type="button" onclick="closeProfileModal(); window.location.hash='#profile/${encodeURIComponent(m.id)}';"
+              <button onclick="closeProfileModal(); window.location.hash='#profile/${encodeURIComponent(m.id)}';"
                       class="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 hover:border-red-600 hover:text-red-600 text-xs font-bold text-slate-700 transition-colors">
                 <i class="fa-solid fa-expand"></i> View Full Page
               </button>
@@ -504,15 +510,15 @@
             <div>
               <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">About</h3>
               <p class="text-slate-700 ${isFullPage ? 'text-base' : 'text-sm'} leading-relaxed whitespace-pre-line">
-                ${m.bio ? escapeHtml(m.bio) : 'Information will be updated soon.'}
+                ${m.bio ? escapeAttr(m.bio) : 'Information will be updated soon.'}
               </p>
             </div>
-            ${m.vision ? `<blockquote class="p-4 rounded-2xl bg-red-50 border-l-4 border-red-600 text-slate-800 italic text-sm">"${escapeHtml(m.vision)}"</blockquote>` : ''}
-            ${(m.phone || m.email || safeWebsite) ? `
+            ${m.vision ? `<blockquote class="p-4 rounded-2xl bg-red-50 border-l-4 border-red-600 text-slate-800 italic text-sm">"${escapeAttr(m.vision)}"</blockquote>` : ''}
+            ${(m.phone || m.email || m.website) ? `
               <div class="flex flex-wrap gap-3 pt-2">
-                ${m.phone ? `<a href="tel:${escapeAttr(String(m.phone).replace(/[^\d+]/g, ''))}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold"><i class="fa-solid fa-phone text-red-600"></i> ${escapeHtml(m.phone)}</a>` : ''}
-                ${m.email ? `<a href="mailto:${encodeURIComponent(String(m.email).trim())}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold"><i class="fa-solid fa-envelope text-red-600"></i> ${escapeHtml(m.email)}</a>` : ''}
-                ${safeWebsite ? `<a href="${escapeAttr(safeWebsite)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold"><i class="fa-solid fa-globe"></i> Visit Site</a>` : ''}
+                ${m.phone ? `<a href="tel:${escapeAttr(m.phone)}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold"><i class="fa-solid fa-phone text-red-600"></i> ${escapeAttr(m.phone)}</a>` : ''}
+                ${m.email ? `<a href="mailto:${escapeAttr(m.email)}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold"><i class="fa-solid fa-envelope text-red-600"></i> ${escapeAttr(m.email)}</a>` : ''}
+                ${m.website ? `<a href="${escapeAttr(m.website)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold"><i class="fa-solid fa-globe"></i> Visit Site</a>` : ''}
               </div>
             ` : ''}
             ${customLinksHtml ? `
@@ -581,17 +587,13 @@
       const errEl = document.getElementById('login-error');
       errEl.classList.add('hidden');
 
-      if (!supabaseClient) {
-        errEl.textContent = 'Supabase Auth is not configured. Connect Supabase before enabling admin sign-in.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        errEl.textContent = error.message;
-        errEl.classList.remove('hidden');
-        return;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          errEl.textContent = error.message;
+          errEl.classList.remove('hidden');
+          return;
+        }
       }
       sessionStorage.setItem('ics_admin_authed', '1');
       checkRoute();
@@ -600,7 +602,6 @@
     async function handleAdminLogout() {
       if (supabaseClient) await supabaseClient.auth.signOut();
       sessionStorage.removeItem('ics_admin_authed');
-      window.location.hash = '';
       checkRoute();
     }
 
@@ -649,15 +650,15 @@
           <div class="flex flex-wrap sm:flex-nowrap gap-2 items-center">
             <input onchange="siteData.team[${i}].customLinks[${li}].label=this.value" value="${escapeAttr(lnk.label)}" placeholder="Button Label (e.g. Portfolio, Shop)" class="w-full sm:w-1/3 px-3 py-1.5 border rounded-lg text-xs bg-white" />
             <input onchange="siteData.team[${i}].customLinks[${li}].url=this.value" value="${escapeAttr(lnk.url)}" placeholder="https://..." class="w-full sm:flex-1 px-3 py-1.5 border rounded-lg text-xs bg-white" />
-            <button type="button" onclick="siteData.team[${i}].customLinks.splice(${li},1); renderAdminTeamList();" class="text-xs text-red-600 font-bold px-2 hover:underline">Remove</button>
+            <button onclick="siteData.team[${i}].customLinks.splice(${li},1); renderAdminTeamList();" class="text-xs text-red-600 font-bold px-2 hover:underline">Remove</button>
           </div>
         `).join('');
 
         return `
         <div class="p-4 sm:p-5 border border-slate-200 rounded-2xl bg-slate-50 space-y-3">
           <div class="flex justify-between items-center border-b border-slate-200 pb-2">
-            <span class="font-bold text-sm text-slate-900">#${i+1} ${escapeHtml(m.name)}</span>
-            <button type="button" onclick="siteData.team.splice(${i},1); renderAdminTeamList();" class="text-xs text-red-600 font-bold hover:underline">Delete</button>
+            <span class="font-bold text-sm text-slate-900">#${i+1} ${escapeAttr(m.name)}</span>
+            <button onclick="siteData.team.splice(${i},1); renderAdminTeamList();" class="text-xs text-red-600 font-bold hover:underline">Delete</button>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -666,7 +667,7 @@
             <input onchange="siteData.team[${i}].photo=this.value" value="${escapeAttr(m.photo)}" placeholder="Photo URL (Direct or Google Drive)" class="px-3 py-2 border rounded-lg text-xs bg-white" />
           </div>
 
-          <textarea onchange="siteData.team[${i}].bio=this.value" rows="2" placeholder="About / Bio" class="w-full px-3 py-2 border rounded-lg text-xs bg-white">${escapeHtml(m.bio)}</textarea>
+          <textarea onchange="siteData.team[${i}].bio=this.value" rows="2" placeholder="About / Bio" class="w-full px-3 py-2 border rounded-lg text-xs bg-white">${escapeAttr(m.bio)}</textarea>
           <input onchange="siteData.team[${i}].vision=this.value" value="${escapeAttr(m.vision)}" placeholder="Vision / Quote (Optional)" class="w-full px-3 py-2 border rounded-lg text-xs bg-white" />
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -689,7 +690,7 @@
           <div class="pt-1">
             <div class="flex items-center justify-between mb-1.5">
               <p class="text-[11px] font-bold text-slate-500 uppercase">Extra Custom Links / Websites</p>
-              <button type="button" onclick="siteData.team[${i}].customLinks.push({label:'',url:''}); renderAdminTeamList();"
+              <button onclick="siteData.team[${i}].customLinks.push({label:'',url:''}); renderAdminTeamList();"
                       class="text-[11px] font-bold text-red-600 hover:underline">+ Add Link</button>
             </div>
             <div class="space-y-2">${customRows}</div>
